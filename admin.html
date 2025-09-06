@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin ARD Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-box" id="loginBox">
+    <h2>Login Admin</h2>
+    <input type="text" id="adminUser" placeholder="Username"><br><br>
+    <input type="password" id="adminPass" placeholder="Password"><br><br>
+    <button onclick="loginAdmin()">Login</button>
+  </div>
+
+  <div class="admin-panel" id="adminPanel" style="display:none;">
+    <h2>Panel Admin</h2>
+    <button onclick="logoutAdmin()">Logout</button>
+    <h3>Tambah Akun</h3>
+    <input type="text" id="namaAkun" placeholder="Nama Akun"><br>
+    <input type="number" id="hargaAkun" placeholder="Harga"><br>
+    <input type="text" id="deskripsiAkun" placeholder="Deskripsi"><br>
+    <input type="text" id="gambarAkun" placeholder="URL Gambar"><br>
+    <button onclick="tambahAkun()">Tambah</button>
+
+    <h3>Daftar Akun</h3>
+    <ul id="adminAkunList"></ul>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

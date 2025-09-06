@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARD Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f7fb;
+      color: #333;
+    }
+    header {
+      background: #007bff;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+    }
+    .search-filter {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+    }
+    .search-filter input, .search-filter select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      width: 200px;
+    }
+    .search-filter button {
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.03); }
+    .card img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .card h3 { margin: 10px 0; }
+    .btn {
+      display: block;
+      margin: 8px auto;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-detail { background: #17a2b8; color: white; }
+    .btn-cart { background: #28a745; color: white; }
+    .btn-buy { background: #ffc107; color: black; }
+    /* Modal detail */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+      text-align: left;
+    }
+    .modal-content h2 { margin-top: 0; }
+    .close {
+      float: right;
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <header>ARD Store</header>
+
+  <div class="search-filter">
+    <input type="text" id="searchBox" placeholder="Cari akun...">
+    <select id="filterLevel">
+      <option value="">Semua Level</option>
+      <option value="sultan">Sultan</option>
+      <option value="biasa">Biasa</option>
+      <option value="elite">Elite</option>
+      <option value="rare">Rare</option>
+    </select>
+    <button onclick="applyFilter()">Filter</button>
+  </div>
+
+  <div class="grid" id="productGrid"></div>
+
+  <!-- Modal -->
+  <div id="detailModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2 id="detailTitle"></h2>
+      <img id="detailImage" style="max-width:100%;border-radius:10px;">
+      <p id="detailDesc"></p>
+      <p id="detailPrice"></p>
+      <button class="btn btn-buy" id="buyBtn">Beli Sekarang</button>
+      <button class="btn btn-cart" onclick="addToCart()">Tambah ke Keranjang</button>
+      <button class="btn btn-detail" onclick="contactAdmin()">Tanya Admin</button>
+    </div>
+  </div>
+
+  <script>
+    const adminPhone = "085155333272";
+    const products = [
+      {id:1, name:"Akun Sultan Level 75", price:"Rp 500.000", level:"sultan", img:"https://via.placeholder.com/250", desc:"Akun Sultan dengan level tinggi, banyak skin dan diamond."},
+      {id:2, name:"Akun Biasa Level 45", price:"Rp 150.000", level:"biasa", img:"https://via.placeholder.com/250", desc:"Akun standar, cocok untuk pemula."},
+      {id:3, name:"Akun Elite Pass", price:"Rp 250.000", level:"elite", img:"https://via.placeholder.com/250", desc:"Akun dengan Elite Pass aktif dan banyak bonus."},
+      {id:4, name:"Akun Rare Skin", price:"Rp 300.000", level:"rare", img:"https://via.placeholder.com/250", desc:"Akun dengan skin langka yang jarang dimiliki orang lain."}
+    ];
+
+    const grid = document.getElementById("productGrid");
+    function renderProducts(list){
+      grid.innerHTML = "";
+      list.forEach(p=>{
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${p.img}">
+            <h3>${p.name}</h3>
+            <p>Harga: ${p.price}</p>
+            <button class="btn btn-detail" onclick="showDetail(${p.id})">Lihat Detail</button>
+          </div>
+        `;
+      });
+    }
+    renderProducts(products);
+
+    function applyFilter(){
+      let search = document.getElementById("searchBox").value.toLowerCase();
+      let filter = document.getElementById("filterLevel").value;
+      let filtered = products.filter(p=>
+        p.name.toLowerCase().includes(search) &&
+        (filter=="" || p.level==filter)
+      );
+      renderProducts(filtered);
+    }
+
+    // Modal
+    function showDetail(id){
+      let p = products.find(x=>x.id===id);
+      document.getElementById("detailTitle").innerText = p.name;
+      document.getElementById("detailImage").src = p.img;
+      document.getElementById("detailDesc").innerText = p.desc;
+      document.getElementById("detailPrice").innerText = "Harga: "+p.price;
+      document.getElementById("buyBtn").onclick = ()=>buyNow(p);
+      document.getElementById("detailModal").style.display="flex";
+    }
+    function closeModal(){ document.getElementById("detailModal").style.display="none"; }
+    function buyNow(p){
+      let text = `Halo admin, saya ingin membeli ${p.name} dengan harga ${p.price}`;
+      window.open(`https://wa.me/62${adminPhone.slice(1)}?text=${encodeURIComponent(text)}`);
+    }
+    function contactAdmin(){
+      let text = "Halo admin, saya ingin bertanya tentang akun yang tersedia di ARD Store.";
+      window.open(`https://wa.me/62${adminPhone.slice(1)}?text=${encodeURIComponent(text)}`);
+    }
+    function addToCart(){ alert("Akun ditambahkan ke keranjang!"); }
+  </script>
+</body>
+</html>
